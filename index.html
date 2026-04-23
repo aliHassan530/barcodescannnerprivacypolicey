@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Privacy Policy – Barcode Scanner & Excel Export</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #21262d;
+      --accent: #3fb950;
+      --accent2: #58a6ff;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --heading-font: 'DM Serif Display', serif;
+      --body-font: 'DM Sans', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body-font);
+      font-weight: 300;
+      line-height: 1.8;
+      min-height: 100vh;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── Glow blobs ── */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-green  { width: 500px; height: 500px; background: #3fb950; top: -100px; right: -100px; }
+    .blob-blue   { width: 400px; height: 400px; background: #58a6ff; bottom: 100px; left: -80px; }
+
+    /* ── Layout ── */
+    header {
+      position: relative; z-index: 1;
+      border-bottom: 1px solid var(--border);
+      padding: 48px 0 40px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(63,185,80,.12);
+      border: 1px solid rgba(63,185,80,.3);
+      color: var(--accent);
+      font-size: 11px; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 6px 14px; border-radius: 100px;
+      margin-bottom: 20px;
+    }
+    .badge svg { width:14px; height:14px; }
+
+    header h1 {
+      font-family: var(--heading-font);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    main {
+      position: relative; z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 60px 24px 100px;
+    }
+
+    /* ── Section card ── */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 36px;
+      margin-bottom: 24px;
+      transition: border-color .25s;
+    }
+    .section:hover { border-color: rgba(63,185,80,.35); }
+
+    .section-header {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .icon-wrap {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(63,185,80,.12);
+      border: 1px solid rgba(63,185,80,.25);
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .icon-wrap svg { width: 20px; height: 20px; color: var(--accent); }
+
+    .section h2 {
+      font-family: var(--heading-font);
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .section p, .section li {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    .section ul {
+      padding-left: 20px;
+      margin-top: 10px;
+    }
+    .section ul li { margin-bottom: 6px; }
+    .section ul li::marker { color: var(--accent); }
+
+    /* ── Highlight box ── */
+    .highlight-box {
+      background: rgba(63,185,80,.07);
+      border: 1px solid rgba(63,185,80,.2);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-top: 14px;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* ── Contact ── */
+    .contact-link {
+      color: var(--accent2);
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px solid rgba(88,166,255,.35);
+      transition: border-color .2s, color .2s;
+    }
+    .contact-link:hover { color: #fff; border-color: #fff; }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 8px 0 20px;
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 28px 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <div class="blob blob-green"></div>
+  <div class="blob blob-blue"></div>
+
+  <header>
+    <div class="badge">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+      Privacy Policy
+    </div>
+    <h1>Barcode Scanner<br>& Excel Export</h1>
+    <p>Effective Date: April 22, 2026 &nbsp;·&nbsp; Last Updated: April 22, 2026</p>
+  </header>
+
+  <main>
+
+    <!-- Introduction -->
+    <div class="section">
+      <div class="section-header">
+        <div class="icon-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h2>Introduction</h2>
+      </div>
+      <p>Welcome to <strong>Barcode Scanner &amp; Excel Export</strong> ("App", "we", "our", or "us"). This Privacy Policy explains how we handle your information when you use our application. We are committed to protecting your privacy. <strong>This app does not collect, store, or transmit any personal data to our servers.</strong></p>
+      <div class="highlight-box">✓ No account or login required — open the app and start scanning instantly.</div>
+    </div>
+
+    <!-- Data We Do NOT Collect -->
+    <div class="section">
+      <div class="section-header">
+        <div class="icon-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+        </div>
+        <h2>Data We Do NOT Collect</h2>
+      </div>
+      <p>We do not collect any of the following:</p>
+      <ul>
+        <li>Personal identification information (name, email, phone number)</li>
+        <li>Device identifiers or advertising IDs</li>
+        <li>Location data (GPS or network-based)</li>
+        <li>Contacts, call logs, or messages</li>
+        <li>Financial or payment information</li>
+        <li>Scanned barcode content (it stays on your device only)</li>
+        <li>Usage analytics or behavioral tracking data</li>
+      </ul>
+    </div>
+
+    <!-- Camera Permission -->
+    <div class="section">
+      <div class="section-header">
+        <div class="icon-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <h2>Camera Permission</h2>
+      </div>
+      <p>The app requires access to your device's camera <strong>solely</strong> to scan barcodes and QR codes. Camera data is processed in real time on your device and is <strong>never saved as images</strong>, uploaded to any server, or shared with any third party.</p>
+      <div class="highlight-box">📷 Camera is used only for live barcode scanning — no photos are taken or stored.</div>
+    </div>
+
+    <!-- Local Data Storage -->
+    <div class="section">
+      <div class="section-header">
+        <div class="icon-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 4 8 4"/></svg>
+        </div>
+        <h2>Local Data Storage</h2>
+      </div>
+      <p>All scanned barcode data is stored <strong>locally on your device only</strong>. We do not have access to this data. This includes:</p>
+      <ul>
+        <li>Scanned barcode values and timestamps</li>
+        <li>Saved scan history and records</li>
+        <li>Excel (.xlsx) files generated by the app</li>
+      </ul>
+      <p style="margin-top:12px;">You are in full control of your data. You can delete your scan history at any time from within the app.</p>
+    </div>
+
+    <!-- Excel Export & Share -->
+    <div class="section">
+      <div class="section-header">
+        <div class="icon-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <h2>Excel Export &amp; Share Feature</h2>
+      </div>
+      <p>The app allows you to export your scanned data as an Excel (.xlsx) file and share it via your device's built-in share sheet (e.g., WhatsApp, Email, Google Drive, etc.).</p>
+      <ul>
+        <li>Excel files are generated <strong>locally on your device</strong></li>
+        <li>We do not receive, intercept, or store any shared files</li>
+        <li>Sharing is handled entirely by Android's system share functionality</li>
+        <li>The destination of shared files is <strong>your choice</strong> — we have no involvement</li>
+      </ul>
+    </div>
+
+    <!-- Third-Party Services -->
+    <div class="section">
+      <div class="section-header">
+        <div class="icon-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+        </div>
+        <h2>Third-Party Services</h2>
+      </div>
+      <p>This app does <strong>not</strong> integrate any third-party analytics, advertising SDKs, crash-reporting tools, or social login services. The app functions entirely offline after installation. No internet connection is required to use core features.</p>
+      <div class="highlight-box">🔒 Fully offline — no data leaves your device during normal use.</div>
+    </div>
+
+    <!-- Children's Privacy -->
+    <div class="section">
+      <div class="section-header">
+        <div class="icon-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </div>
+        <h2>Children's Privacy</h2>
+      </div>
+      <p>Our app does not knowingly collect any data from children under the age of 13. Since the app collects no personal data from any user, it is safe for use by all age groups. If you believe a child has submitted personal information through our app, please contact us and we will address it promptly.</p>
+    </div>
+
+    <!-- Security -->
+    <div class="section">
+      <div class="section-header">
+        <div class="icon-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </div>
+        <h2>Security</h2>
+      </div>
+      <p>Since all data is stored locally on your device, its security depends on your device's own security settings (screen lock, encryption, etc.). We recommend keeping your device up to date with the latest Android security patches and using a screen lock to protect your scan history.</p>
+    </div>
+
+    <!-- Changes to Policy -->
+    <div class="section">
+      <div class="section-header">
+        <div class="icon-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </div>
+        <h2>Changes to This Privacy Policy</h2>
+      </div>
+      <p>We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated "Last Updated" date. We encourage you to review this policy periodically. Continued use of the app after any changes constitutes your acceptance of the updated policy.</p>
+    </div>
+
+    <!-- Contact -->
+    <div class="section">
+      <div class="section-header">
+        <div class="icon-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </div>
+        <h2>Contact Us</h2>
+      </div>
+      <p>If you have any questions or concerns about this Privacy Policy, please contact us at:</p>
+      <div class="divider" style="margin-top:16px;"></div>
+      <p>📧 Email: <a href="mailto:mesumnaqvi530@gmail.com" class="contact-link">mesumnaqvi530@gmail.com</a></p>
+      <p style="margin-top:8px;">🏢 Developer: <strong style="color:var(--text);">Syed Ali Mesum Naqvi</strong></p>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>© 2026 <strong>Barcode Scanner &amp; Excel Export</strong>. All rights reserved.</p>
+    <p style="margin-top:6px;">This privacy policy is compliant with Google Play Store requirements.</p>
+  </footer>
+
+</body>
+</html>
